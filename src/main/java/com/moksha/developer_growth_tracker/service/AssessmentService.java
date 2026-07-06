@@ -66,13 +66,24 @@ public class AssessmentService {
 
         int githubScore = 0;
 
-        if (user.getGithubUsername() != null &&
-                !user.getGithubUsername().isBlank()) {
+        try {
 
-            githubScore =
-                    githubService.calculateGithubScore(
-                            user.getGithubUsername()
-                    );
+            if (user.getGithubUsername() != null &&
+                    !user.getGithubUsername().isBlank()) {
+
+                githubScore =
+                        githubService.calculateGithubScore(
+                                user.getGithubUsername()
+                        );
+            }
+
+        } catch (Exception e) {
+
+            System.out.println(
+                    "Github API unavailable"
+            );
+
+            githubScore = 0;
         }
 
         int leetcodeScore = 0;

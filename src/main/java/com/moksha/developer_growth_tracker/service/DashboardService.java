@@ -1,6 +1,8 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.*;
+import com.moksha.developer_growth_tracker.dto.DashboardResponse;
+import com.moksha.developer_growth_tracker.dto.DeveloperAssessmentResponse;
+import com.moksha.developer_growth_tracker.dto.RoadmapResponse;
 import com.moksha.developer_growth_tracker.entity.User;
 import com.moksha.developer_growth_tracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -42,6 +44,7 @@ public class DashboardService {
                 assessment.getLevel(),
                 assessment.getDeveloperType(),
                 assessment.getGithubScore(),
+                assessment.getLeetcodeScore(),
                 assessment.getCodeforcesScore(),
                 assessment.getSkillCoverage(),
                 assessment.getMissingSkills(),

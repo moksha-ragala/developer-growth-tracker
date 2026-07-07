@@ -1,13 +1,15 @@
 package com.moksha.developer_growth_tracker.controller;
 
+import com.moksha.developer_growth_tracker.dto.LoginRequest;
 import com.moksha.developer_growth_tracker.dto.ProfileResponse;
 import com.moksha.developer_growth_tracker.dto.RegisterRequest;
+import com.moksha.developer_growth_tracker.dto.UpdateProfileRequest;
 import com.moksha.developer_growth_tracker.service.UserService;
 import org.springframework.web.bind.annotation.*;
-import com.moksha.developer_growth_tracker.dto.LoginRequest;
 
 @RestController
 @RequestMapping("/api/auth")
+@CrossOrigin
 public class AuthController {
 
     private final UserService userService;
@@ -17,12 +19,16 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest request) {
+    public String register(
+            @RequestBody RegisterRequest request) {
+
         return userService.register(request);
     }
 
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequest request) {
+    public String login(
+            @RequestBody LoginRequest request) {
+
         return userService.login(request);
     }
 
@@ -31,5 +37,13 @@ public class AuthController {
             @PathVariable String email) {
 
         return userService.getProfile(email);
+    }
+
+    @PutMapping("/profile/{email}")
+    public ProfileResponse updateProfile(
+            @PathVariable String email,
+            @RequestBody UpdateProfileRequest request) {
+
+        return userService.updateProfile(email, request);
     }
 }

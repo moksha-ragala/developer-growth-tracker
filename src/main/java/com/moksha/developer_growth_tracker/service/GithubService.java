@@ -20,55 +20,31 @@ public class GithubService {
     public GithubProfileResponse getGithubProfile(
             String username) {
 
-        try {
+        String url =
+                "https://api.github.com/users/" + username;
 
-            String url =
-                    "https://api.github.com/users/"
-                            + username;
+        HttpHeaders headers =
+                new HttpHeaders();
 
-            HttpHeaders headers =
-                    new HttpHeaders();
+        headers.setBearerAuth(githubToken);
 
-            headers.setBearerAuth(
-                    githubToken
-            );
+        headers.set(
+                "Accept",
+                "application/vnd.github+json"
+        );
 
-            headers.set(
-                    "Accept",
-                    "application/vnd.github+json"
-            );
+        HttpEntity<String> entity =
+                new HttpEntity<>(headers);
 
-            HttpEntity<String> entity =
-                    new HttpEntity<>(headers);
+        ResponseEntity<GithubProfileResponse> response =
+                new RestTemplate().exchange(
+                        url,
+                        HttpMethod.GET,
+                        entity,
+                        GithubProfileResponse.class
+                );
 
-            ResponseEntity<GithubProfileResponse> response =
-                    new RestTemplate().exchange(
-                            url,
-                            HttpMethod.GET,
-                            entity,
-                            GithubProfileResponse.class
-                    );
-
-            return response.getBody();
-
-        } catch (Exception e) {
-
-            System.out.println(
-                    "GitHub Profile Error: "
-                            + e.getMessage()
-            );
-
-            GithubProfileResponse profile =
-                    new GithubProfileResponse();
-
-            profile.setLogin(username);
-            profile.setFollowers(0);
-            profile.setFollowing(0);
-            profile.setPublic_repos(0);
-            profile.setBio("");
-
-            return profile;
-        }
+        return response.getBody();
     }
 
     public GithubAnalyticsResponse getAnalytics(

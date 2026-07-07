@@ -39,6 +39,7 @@ public class SecurityConfig {
                                 "/api/roadmap/**",
                                 "/api/insights/**",
                                 "/api/ai/**",
+                                "/api/validate/**",
                                 "/health"
                         ).permitAll()
 

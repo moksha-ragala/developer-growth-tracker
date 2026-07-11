@@ -6,44 +6,31 @@ import org.springframework.stereotype.Service;
 @Service
 public class LeetcodeService {
 
-    public LeetcodeStatsResponse getStats(
-            String username) {
+    public LeetcodeStatsResponse getStats(String username) {
 
-        LeetcodeStatsResponse response =
-                new LeetcodeStatsResponse();
+        // TODO: Replace with real API integration
 
-        /*
-         * Temporary data from your profile screenshot
-         */
+        LeetcodeStatsResponse stats = new LeetcodeStatsResponse();
 
-        response.setTotalSolved(257);
+        stats.setEasySolved(0);
+        stats.setMediumSolved(0);
+        stats.setHardSolved(0);
+        stats.setTotalSolved(0);
 
-        response.setEasySolved(195);
+        stats.setActiveDays(0);
+        stats.setMaxStreak(0);
+        stats.setSubmissionsLastYear(0);
+        stats.setBadges(0);
 
-        response.setMediumSolved(61);
-
-        response.setHardSolved(1);
-
-        response.setActiveDays(134);
-
-        response.setMaxStreak(40);
-
-        response.setSubmissionsLastYear(399);
-
-        response.setBadges(2);
-
-        return response;
+        return stats;
     }
 
-    public int calculateScore(
-            LeetcodeStatsResponse stats) {
+    public int calculateScore(LeetcodeStatsResponse stats) {
 
         int score = 0;
 
         score += stats.getEasySolved();
-
         score += stats.getMediumSolved() * 2;
-
         score += stats.getHardSolved() * 5;
 
         return Math.min(score / 5, 100);

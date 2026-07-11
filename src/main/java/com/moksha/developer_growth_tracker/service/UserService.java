@@ -12,6 +12,9 @@ import com.moksha.developer_growth_tracker.dto.LoginRequest;
 import java.time.LocalDateTime;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
+import com.moksha.developer_growth_tracker.repository.DeveloperMetricsRepository;
+
 
 
 @Service
@@ -19,13 +22,16 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+    private final DeveloperMetricsRepository developerMetricsRepository;
+
     private final PasswordEncoder passwordEncoder;
 
     private final PlatformValidationService platformValidationService;
 
-    public UserService(UserRepository userRepository,
+    public UserService(UserRepository userRepository, DeveloperMetricsRepository developerMetricsRepository,
                        PasswordEncoder passwordEncoder, PlatformValidationService platformValidationService) {
         this.userRepository = userRepository;
+        this.developerMetricsRepository = developerMetricsRepository;
         this.passwordEncoder = passwordEncoder;
         this.platformValidationService = platformValidationService;
     }
@@ -79,7 +85,14 @@ public class UserService {
                 LocalDateTime.now()
         );
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
+
+        DeveloperMetrics metrics =
+                new DeveloperMetrics();
+
+        metrics.setUser(savedUser);
+
+        developerMetricsRepository.save(metrics);
 
         return "User registered successfully";
     }

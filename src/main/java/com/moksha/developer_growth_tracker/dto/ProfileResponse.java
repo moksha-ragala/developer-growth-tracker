@@ -6,18 +6,22 @@ public class ProfileResponse {
     private String email;
     private String githubUsername;
     private String leetcodeUsername;
+    private String codeforcesHandle;
     private String targetRole;
 
-    public ProfileResponse(String name,
-                           String email,
-                           String githubUsername,
-                           String leetcodeUsername,
-                           String targetRole) {
+    public ProfileResponse(
+            String name,
+            String email,
+            String githubUsername,
+            String leetcodeUsername,
+            String codeforcesHandle,
+            String targetRole) {
 
         this.name = name;
         this.email = email;
         this.githubUsername = githubUsername;
         this.leetcodeUsername = leetcodeUsername;
+        this.codeforcesHandle = codeforcesHandle;
         this.targetRole = targetRole;
     }
 
@@ -35,6 +39,10 @@ public class ProfileResponse {
 
     public String getLeetcodeUsername() {
         return leetcodeUsername;
+    }
+
+    public String getCodeforcesHandle() {
+        return codeforcesHandle;
     }
 
     public String getTargetRole() {

@@ -24,7 +24,19 @@ public class CodeforcesService {
                         CodeforcesApiResponse.class
                 );
 
+        if (response == null ||
+                !"OK".equals(response.getStatus()) ||
+                response.getResult() == null ||
+                response.getResult().isEmpty()) {
+
+            throw new RuntimeException(
+                    "Codeforces user not found."
+            );
+
+        }
+
         return response.getResult().get(0);
+
     }
 
     public int calculateScore(
@@ -58,4 +70,5 @@ public class CodeforcesService {
 
         return 100;
     }
+
 }

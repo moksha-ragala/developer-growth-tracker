@@ -12,6 +12,7 @@ public class DashboardResponse {
     private String developerType;
 
     private Integer githubScore;
+    private Integer leetcodeScore;
     private Integer codeforcesScore;
 
     private Integer skillCoverage;
@@ -26,6 +27,7 @@ public class DashboardResponse {
             String level,
             String developerType,
             Integer githubScore,
+            Integer leetcodeScore,
             Integer codeforcesScore,
             Integer skillCoverage,
             List<String> missingSkills,
@@ -37,6 +39,7 @@ public class DashboardResponse {
         this.level = level;
         this.developerType = developerType;
         this.githubScore = githubScore;
+        this.leetcodeScore = leetcodeScore;
         this.codeforcesScore = codeforcesScore;
         this.skillCoverage = skillCoverage;
         this.missingSkills = missingSkills;
@@ -65,6 +68,10 @@ public class DashboardResponse {
 
     public Integer getGithubScore() {
         return githubScore;
+    }
+
+    public Integer getLeetcodeScore() {
+        return leetcodeScore;
     }
 
     public Integer getCodeforcesScore() {

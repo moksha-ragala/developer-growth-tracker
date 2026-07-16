@@ -12,6 +12,10 @@ public class DeveloperMetrics {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     /*
      * One metrics row belongs to one user.
      */
@@ -23,8 +27,21 @@ public class DeveloperMetrics {
     )
     private User user;
 
-    // ---------- GitHub ----------
+    // =====================================================
+    // GitHub
+    // =====================================================
 
+    // Profile Information
+    private String githubLogin = "";
+
+    @Column(length = 1000)
+    private String githubBio = "";
+
+    private String githubProfileUrl = "";
+
+    private String githubAvatarUrl = "";
+
+    // Metrics
     private Integer githubFollowers = 0;
 
     private Integer githubFollowing = 0;
@@ -33,7 +50,11 @@ public class DeveloperMetrics {
 
     private Integer githubScore = 0;
 
-    // ---------- LeetCode ----------
+    // =====================================================
+    // LeetCode
+    // =====================================================
+
+    private String leetcodeUsername = "";
 
     private Integer leetcodeEasy = 0;
 
@@ -45,15 +66,43 @@ public class DeveloperMetrics {
 
     private Integer leetcodeScore = 0;
 
-    // ---------- Codeforces ----------
+    private Integer leetcodeRanking = 0;
+
+    private Integer leetcodeContestRating = 0;
+
+    private Integer leetcodeBadges = 0;
+
+    private Integer leetcodeActiveDays = 0;
+
+    private Integer leetcodeMaxStreak = 0;
+
+    private Integer leetcodeSubmissionsLastYear = 0;
+
+    // =====================================================
+    // Codeforces
+    // =====================================================
+
+    private String codeforcesHandle = "";
 
     private Integer codeforcesRating = 0;
 
     private String codeforcesRank = "";
 
+    private Integer codeforcesMaxRating = 0;
+
+    private String codeforcesMaxRank = "";
+
+    private Integer codeforcesContribution = 0;
+
+    private Integer codeforcesFriendsOfCount = 0;
+
+    private String codeforcesAvatar = "";
+
     private Integer codeforcesScore = 0;
 
-    // ---------- Overall ----------
+    // =====================================================
+    // Overall
+    // =====================================================
 
     private Integer developerScore = 0;
 
@@ -62,7 +111,9 @@ public class DeveloperMetrics {
     public DeveloperMetrics() {
     }
 
-    // ---------- Getters & Setters ----------
+    // -----------------------------------------------------
+    // Existing Getters & Setters
+    // -----------------------------------------------------
 
     public Long getId() {
         return id;
@@ -187,4 +238,9 @@ public class DeveloperMetrics {
     public void setLastUpdated(LocalDateTime lastUpdated) {
         this.lastUpdated = lastUpdated;
     }
+
+    // -----------------------------------------------------
+    // Generate getters & setters for the NEW fields
+    // using IntelliJ (Code → Generate → Getter and Setter)
+    // -----------------------------------------------------
 }

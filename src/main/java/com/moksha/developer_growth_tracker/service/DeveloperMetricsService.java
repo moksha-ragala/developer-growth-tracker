@@ -55,6 +55,16 @@ public class DeveloperMetricsService {
                 );
     }
 
+    public boolean needsRefresh(
+            String email) {
+
+        DeveloperMetrics metrics =
+                getMetrics(email);
+
+        return needsRefresh(metrics);
+
+    }
+
     public DeveloperMetrics refreshUserMetrics(
             String email) {
 

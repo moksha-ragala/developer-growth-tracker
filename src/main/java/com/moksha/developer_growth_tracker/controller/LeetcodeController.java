@@ -1,25 +1,26 @@
 package com.moksha.developer_growth_tracker.controller;
 
 import com.moksha.developer_growth_tracker.dto.LeetcodeStatsResponse;
-import com.moksha.developer_growth_tracker.service.LeetcodeService;
+import com.moksha.developer_growth_tracker.service.DeveloperMetricsService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/leetcode")
 public class LeetcodeController {
 
-    private final LeetcodeService leetcodeService;
+    private final DeveloperMetricsService developerMetricsService;
 
     public LeetcodeController(
-            LeetcodeService leetcodeService) {
+            DeveloperMetricsService developerMetricsService) {
 
-        this.leetcodeService = leetcodeService;
+        this.developerMetricsService = developerMetricsService;
     }
 
-    @GetMapping("/{username}")
+    @GetMapping("/{email}")
     public LeetcodeStatsResponse profile(
-            @PathVariable String username) {
+            @PathVariable String email) {
 
-        return leetcodeService.getStats(username);
+        return developerMetricsService
+                .getLeetcodeStats(email);
     }
 }

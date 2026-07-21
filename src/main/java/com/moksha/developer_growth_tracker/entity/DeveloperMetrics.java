@@ -92,6 +92,142 @@ public class DeveloperMetrics {
 
     private String codeforcesMaxRank = "";
 
+    public String getGithubLogin() {
+        return githubLogin;
+    }
+
+    public void setGithubLogin(String githubLogin) {
+        this.githubLogin = githubLogin;
+    }
+
+    public String getGithubBio() {
+        return githubBio;
+    }
+
+    public void setGithubBio(String githubBio) {
+        this.githubBio = githubBio;
+    }
+
+    public String getGithubProfileUrl() {
+        return githubProfileUrl;
+    }
+
+    public void setGithubProfileUrl(String githubProfileUrl) {
+        this.githubProfileUrl = githubProfileUrl;
+    }
+
+    public String getGithubAvatarUrl() {
+        return githubAvatarUrl;
+    }
+
+    public void setGithubAvatarUrl(String githubAvatarUrl) {
+        this.githubAvatarUrl = githubAvatarUrl;
+    }
+
+    public String getLeetcodeUsername() {
+        return leetcodeUsername;
+    }
+
+    public void setLeetcodeUsername(String leetcodeUsername) {
+        this.leetcodeUsername = leetcodeUsername;
+    }
+
+    public Integer getLeetcodeRanking() {
+        return leetcodeRanking;
+    }
+
+    public void setLeetcodeRanking(Integer leetcodeRanking) {
+        this.leetcodeRanking = leetcodeRanking;
+    }
+
+    public Integer getLeetcodeContestRating() {
+        return leetcodeContestRating;
+    }
+
+    public void setLeetcodeContestRating(Integer leetcodeContestRating) {
+        this.leetcodeContestRating = leetcodeContestRating;
+    }
+
+    public Integer getLeetcodeBadges() {
+        return leetcodeBadges;
+    }
+
+    public void setLeetcodeBadges(Integer leetcodeBadges) {
+        this.leetcodeBadges = leetcodeBadges;
+    }
+
+    public Integer getLeetcodeActiveDays() {
+        return leetcodeActiveDays;
+    }
+
+    public void setLeetcodeActiveDays(Integer leetcodeActiveDays) {
+        this.leetcodeActiveDays = leetcodeActiveDays;
+    }
+
+    public Integer getLeetcodeMaxStreak() {
+        return leetcodeMaxStreak;
+    }
+
+    public void setLeetcodeMaxStreak(Integer leetcodeMaxStreak) {
+        this.leetcodeMaxStreak = leetcodeMaxStreak;
+    }
+
+    public Integer getLeetcodeSubmissionsLastYear() {
+        return leetcodeSubmissionsLastYear;
+    }
+
+    public void setLeetcodeSubmissionsLastYear(Integer leetcodeSubmissionsLastYear) {
+        this.leetcodeSubmissionsLastYear = leetcodeSubmissionsLastYear;
+    }
+
+    public String getCodeforcesHandle() {
+        return codeforcesHandle;
+    }
+
+    public void setCodeforcesHandle(String codeforcesHandle) {
+        this.codeforcesHandle = codeforcesHandle;
+    }
+
+    public Integer getCodeforcesMaxRating() {
+        return codeforcesMaxRating;
+    }
+
+    public void setCodeforcesMaxRating(Integer codeforcesMaxRating) {
+        this.codeforcesMaxRating = codeforcesMaxRating;
+    }
+
+    public String getCodeforcesMaxRank() {
+        return codeforcesMaxRank;
+    }
+
+    public void setCodeforcesMaxRank(String codeforcesMaxRank) {
+        this.codeforcesMaxRank = codeforcesMaxRank;
+    }
+
+    public Integer getCodeforcesContribution() {
+        return codeforcesContribution;
+    }
+
+    public void setCodeforcesContribution(Integer codeforcesContribution) {
+        this.codeforcesContribution = codeforcesContribution;
+    }
+
+    public Integer getCodeforcesFriendsOfCount() {
+        return codeforcesFriendsOfCount;
+    }
+
+    public void setCodeforcesFriendsOfCount(Integer codeforcesFriendsOfCount) {
+        this.codeforcesFriendsOfCount = codeforcesFriendsOfCount;
+    }
+
+    public String getCodeforcesAvatar() {
+        return codeforcesAvatar;
+    }
+
+    public void setCodeforcesAvatar(String codeforcesAvatar) {
+        this.codeforcesAvatar = codeforcesAvatar;
+    }
+
     private Integer codeforcesContribution = 0;
 
     private Integer codeforcesFriendsOfCount = 0;

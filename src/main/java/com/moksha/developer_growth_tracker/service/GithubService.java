@@ -2,7 +2,6 @@ package com.moksha.developer_growth_tracker.service;
 
 import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
 import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -47,11 +46,12 @@ public class GithubService {
         return response.getBody();
     }
 
-    public GithubAnalyticsResponse getAnalytics(
-            String username) {
-
-        GithubProfileResponse profile =
-                getGithubProfile(username);
+    /**
+     * Calculates analytics from an already fetched GitHub profile.
+     * This avoids making another GitHub API call.
+     */
+    public GithubAnalyticsResponse calculateAnalytics(
+            GithubProfileResponse profile) {
 
         int score = 0;
 
@@ -82,6 +82,15 @@ public class GithubService {
         );
     }
 
+    public GithubAnalyticsResponse getAnalytics(
+            String username) {
+
+        GithubProfileResponse profile =
+                getGithubProfile(username);
+
+        return calculateAnalytics(profile);
+    }
+
     public int calculateGithubScore(
             String username) {
 
@@ -102,4 +111,5 @@ public class GithubService {
             return 0;
         }
     }
+
 }

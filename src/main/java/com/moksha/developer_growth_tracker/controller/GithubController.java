@@ -2,35 +2,43 @@ package com.moksha.developer_growth_tracker.controller;
 
 import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
 import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
-import com.moksha.developer_growth_tracker.service.GithubService;
+import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
+import com.moksha.developer_growth_tracker.service.DeveloperMetricsService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/github")
 public class GithubController {
 
-    private final GithubService githubService;
+    private final DeveloperMetricsService developerMetricsService;
 
     public GithubController(
-            GithubService githubService) {
+            DeveloperMetricsService developerMetricsService) {
 
-        this.githubService = githubService;
+        this.developerMetricsService = developerMetricsService;
     }
 
-    @GetMapping("/{username}")
+    @GetMapping("/{email}")
     public GithubProfileResponse getProfile(
-            @PathVariable String username) {
+            @PathVariable String email) {
 
-        return githubService
-                .getGithubProfile(username);
+        return developerMetricsService
+                .getGithubProfile(email);
     }
 
-    @GetMapping("/analytics/{username}")
+    @GetMapping("/analytics/{email}")
     public GithubAnalyticsResponse analytics(
-            @PathVariable String username) {
+            @PathVariable String email) {
 
-        return githubService.getAnalytics(
-                username
+        DeveloperMetrics metrics =
+                developerMetricsService.getMetrics(email);
+
+        return new GithubAnalyticsResponse(
+                metrics.getGithubLogin(),
+                metrics.getGithubFollowers(),
+                metrics.getGithubRepositories(),
+                0,
+                metrics.getGithubScore()
         );
     }
 }

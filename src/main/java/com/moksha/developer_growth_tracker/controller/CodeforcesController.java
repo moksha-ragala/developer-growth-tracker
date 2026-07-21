@@ -1,27 +1,27 @@
 package com.moksha.developer_growth_tracker.controller;
 
 import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
-import com.moksha.developer_growth_tracker.service.CodeforcesService;
+import com.moksha.developer_growth_tracker.service.DeveloperMetricsService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/codeforces")
 public class CodeforcesController {
 
-    private final CodeforcesService codeforcesService;
+    private final DeveloperMetricsService developerMetricsService;
 
     public CodeforcesController(
-            CodeforcesService codeforcesService) {
+            DeveloperMetricsService developerMetricsService) {
 
-        this.codeforcesService =
-                codeforcesService;
+        this.developerMetricsService =
+                developerMetricsService;
     }
 
-    @GetMapping("/{handle}")
+    @GetMapping("/{email}")
     public CodeforcesResponse profile(
-            @PathVariable String handle) {
+            @PathVariable String email) {
 
-        return codeforcesService
-                .getProfile(handle);
+        return developerMetricsService
+                .getCodeforcesProfile(email);
     }
 }

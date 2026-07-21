@@ -39,11 +39,12 @@ public class CodeforcesService {
 
     }
 
+    /**
+     * Calculates score from an already fetched profile.
+     * No additional API call.
+     */
     public int calculateScore(
-            String handle) {
-
-        CodeforcesResponse profile =
-                getProfile(handle);
+            CodeforcesResponse profile) {
 
         Integer rating =
                 profile.getRating();
@@ -69,6 +70,18 @@ public class CodeforcesService {
         }
 
         return 100;
+    }
+
+    /**
+     * Existing method kept for backward compatibility.
+     */
+    public int calculateScore(
+            String handle) {
+
+        CodeforcesResponse profile =
+                getProfile(handle);
+
+        return calculateScore(profile);
     }
 
 }

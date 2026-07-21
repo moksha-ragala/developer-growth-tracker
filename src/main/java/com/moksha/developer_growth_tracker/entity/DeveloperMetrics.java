@@ -12,6 +12,10 @@ public class DeveloperMetrics {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     /*
      * One metrics row belongs to one user.
      */
@@ -23,8 +27,21 @@ public class DeveloperMetrics {
     )
     private User user;
 
-    // ---------- GitHub ----------
+    // =====================================================
+    // GitHub
+    // =====================================================
 
+    // Profile Information
+    private String githubLogin = "";
+
+    @Column(length = 1000)
+    private String githubBio = "";
+
+    private String githubProfileUrl = "";
+
+    private String githubAvatarUrl = "";
+
+    // Metrics
     private Integer githubFollowers = 0;
 
     private Integer githubFollowing = 0;
@@ -33,7 +50,11 @@ public class DeveloperMetrics {
 
     private Integer githubScore = 0;
 
-    // ---------- LeetCode ----------
+    // =====================================================
+    // LeetCode
+    // =====================================================
+
+    private String leetcodeUsername = "";
 
     private Integer leetcodeEasy = 0;
 
@@ -45,15 +66,179 @@ public class DeveloperMetrics {
 
     private Integer leetcodeScore = 0;
 
-    // ---------- Codeforces ----------
+    private Integer leetcodeRanking = 0;
+
+    private Integer leetcodeContestRating = 0;
+
+    private Integer leetcodeBadges = 0;
+
+    private Integer leetcodeActiveDays = 0;
+
+    private Integer leetcodeMaxStreak = 0;
+
+    private Integer leetcodeSubmissionsLastYear = 0;
+
+    // =====================================================
+    // Codeforces
+    // =====================================================
+
+    private String codeforcesHandle = "";
 
     private Integer codeforcesRating = 0;
 
     private String codeforcesRank = "";
 
+    private Integer codeforcesMaxRating = 0;
+
+    private String codeforcesMaxRank = "";
+
+    public String getGithubLogin() {
+        return githubLogin;
+    }
+
+    public void setGithubLogin(String githubLogin) {
+        this.githubLogin = githubLogin;
+    }
+
+    public String getGithubBio() {
+        return githubBio;
+    }
+
+    public void setGithubBio(String githubBio) {
+        this.githubBio = githubBio;
+    }
+
+    public String getGithubProfileUrl() {
+        return githubProfileUrl;
+    }
+
+    public void setGithubProfileUrl(String githubProfileUrl) {
+        this.githubProfileUrl = githubProfileUrl;
+    }
+
+    public String getGithubAvatarUrl() {
+        return githubAvatarUrl;
+    }
+
+    public void setGithubAvatarUrl(String githubAvatarUrl) {
+        this.githubAvatarUrl = githubAvatarUrl;
+    }
+
+    public String getLeetcodeUsername() {
+        return leetcodeUsername;
+    }
+
+    public void setLeetcodeUsername(String leetcodeUsername) {
+        this.leetcodeUsername = leetcodeUsername;
+    }
+
+    public Integer getLeetcodeRanking() {
+        return leetcodeRanking;
+    }
+
+    public void setLeetcodeRanking(Integer leetcodeRanking) {
+        this.leetcodeRanking = leetcodeRanking;
+    }
+
+    public Integer getLeetcodeContestRating() {
+        return leetcodeContestRating;
+    }
+
+    public void setLeetcodeContestRating(Integer leetcodeContestRating) {
+        this.leetcodeContestRating = leetcodeContestRating;
+    }
+
+    public Integer getLeetcodeBadges() {
+        return leetcodeBadges;
+    }
+
+    public void setLeetcodeBadges(Integer leetcodeBadges) {
+        this.leetcodeBadges = leetcodeBadges;
+    }
+
+    public Integer getLeetcodeActiveDays() {
+        return leetcodeActiveDays;
+    }
+
+    public void setLeetcodeActiveDays(Integer leetcodeActiveDays) {
+        this.leetcodeActiveDays = leetcodeActiveDays;
+    }
+
+    public Integer getLeetcodeMaxStreak() {
+        return leetcodeMaxStreak;
+    }
+
+    public void setLeetcodeMaxStreak(Integer leetcodeMaxStreak) {
+        this.leetcodeMaxStreak = leetcodeMaxStreak;
+    }
+
+    public Integer getLeetcodeSubmissionsLastYear() {
+        return leetcodeSubmissionsLastYear;
+    }
+
+    public void setLeetcodeSubmissionsLastYear(Integer leetcodeSubmissionsLastYear) {
+        this.leetcodeSubmissionsLastYear = leetcodeSubmissionsLastYear;
+    }
+
+    public String getCodeforcesHandle() {
+        return codeforcesHandle;
+    }
+
+    public void setCodeforcesHandle(String codeforcesHandle) {
+        this.codeforcesHandle = codeforcesHandle;
+    }
+
+    public Integer getCodeforcesMaxRating() {
+        return codeforcesMaxRating;
+    }
+
+    public void setCodeforcesMaxRating(Integer codeforcesMaxRating) {
+        this.codeforcesMaxRating = codeforcesMaxRating;
+    }
+
+    public String getCodeforcesMaxRank() {
+        return codeforcesMaxRank;
+    }
+
+    public void setCodeforcesMaxRank(String codeforcesMaxRank) {
+        this.codeforcesMaxRank = codeforcesMaxRank;
+    }
+
+    public Integer getCodeforcesContribution() {
+        return codeforcesContribution;
+    }
+
+    public void setCodeforcesContribution(Integer codeforcesContribution) {
+        this.codeforcesContribution = codeforcesContribution;
+    }
+
+    public Integer getCodeforcesFriendsOfCount() {
+        return codeforcesFriendsOfCount;
+    }
+
+    public void setCodeforcesFriendsOfCount(Integer codeforcesFriendsOfCount) {
+        this.codeforcesFriendsOfCount = codeforcesFriendsOfCount;
+    }
+
+    public String getCodeforcesAvatar() {
+        return codeforcesAvatar;
+    }
+
+    public void setCodeforcesAvatar(String codeforcesAvatar) {
+        this.codeforcesAvatar = codeforcesAvatar;
+    }
+
+    private Integer codeforcesContribution = 0;
+
+    private Integer codeforcesFriendsOfCount = 0;
+
+    private String codeforcesAvatar = "";
+
     private Integer codeforcesScore = 0;
 
-    // ---------- Overall ----------
+    // =====================================================
+    // Overall
+    // =====================================================
 
     private Integer developerScore = 0;
 
@@ -62,7 +247,9 @@ public class DeveloperMetrics {
     public DeveloperMetrics() {
     }
 
-    // ---------- Getters & Setters ----------
+    // -----------------------------------------------------
+    // Existing Getters & Setters
+    // -----------------------------------------------------
 
     public Long getId() {
         return id;
@@ -187,4 +374,9 @@ public class DeveloperMetrics {
     public void setLastUpdated(LocalDateTime lastUpdated) {
         this.lastUpdated = lastUpdated;
     }
+
+    // -----------------------------------------------------
+    // Generate getters & setters for the NEW fields
+    // using IntelliJ (Code → Generate → Getter and Setter)
+    // -----------------------------------------------------
 }

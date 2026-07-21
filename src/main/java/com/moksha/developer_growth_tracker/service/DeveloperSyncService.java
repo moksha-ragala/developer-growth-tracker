@@ -1,9 +1,9 @@
 package com.moksha.developer_growth_tracker.service;
 
+import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
 import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
 import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
 import com.moksha.developer_growth_tracker.dto.LeetcodeStatsResponse;
-import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
 import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
 import com.moksha.developer_growth_tracker.entity.User;
 import org.springframework.stereotype.Service;
@@ -12,9 +12,7 @@ import org.springframework.stereotype.Service;
 public class DeveloperSyncService {
 
     private final GithubService githubService;
-
     private final LeetcodeService leetcodeService;
-
     private final CodeforcesService codeforcesService;
 
     public DeveloperSyncService(
@@ -38,7 +36,7 @@ public class DeveloperSyncService {
         syncCodeforces(metrics, user);
     }
 
-    public void syncGithub(
+    private void syncGithub(
             DeveloperMetrics metrics,
             User user) {
 
@@ -46,7 +44,6 @@ public class DeveloperSyncService {
                 user.getGithubUsername().isBlank()) {
 
             return;
-
         }
 
         try {
@@ -57,10 +54,24 @@ public class DeveloperSyncService {
                     );
 
             GithubAnalyticsResponse analytics =
-                    githubService.getAnalytics(
-                            user.getGithubUsername()
+                    githubService.calculateAnalytics(
+                            profile
                     );
 
+            // Profile
+            metrics.setGithubLogin(
+                    profile.getLogin()
+            );
+
+            metrics.setGithubBio(
+                    profile.getBio()
+            );
+
+            metrics.setGithubProfileUrl(
+                    profile.getHtml_url()
+            );
+
+            // Metrics
             metrics.setGithubFollowers(
                     profile.getFollowers()
             );
@@ -88,7 +99,7 @@ public class DeveloperSyncService {
 
     }
 
-    public void syncLeetcode(
+    private void syncLeetcode(
             DeveloperMetrics metrics,
             User user) {
 
@@ -96,7 +107,6 @@ public class DeveloperSyncService {
                 user.getLeetcodeUsername().isBlank()) {
 
             return;
-
         }
 
         try {
@@ -105,6 +115,10 @@ public class DeveloperSyncService {
                     leetcodeService.getStats(
                             user.getLeetcodeUsername()
                     );
+
+            metrics.setLeetcodeUsername(
+                    user.getLeetcodeUsername()
+            );
 
             metrics.setLeetcodeEasy(
                     stats.getEasySolved()
@@ -122,6 +136,22 @@ public class DeveloperSyncService {
                     stats.getTotalSolved()
             );
 
+            metrics.setLeetcodeActiveDays(
+                    stats.getActiveDays()
+            );
+
+            metrics.setLeetcodeBadges(
+                    stats.getBadges()
+            );
+
+            metrics.setLeetcodeMaxStreak(
+                    stats.getMaxStreak()
+            );
+
+            metrics.setLeetcodeSubmissionsLastYear(
+                    stats.getSubmissionsLastYear()
+            );
+
             metrics.setLeetcodeScore(
                     leetcodeService.calculateScore(stats)
             );
@@ -137,7 +167,7 @@ public class DeveloperSyncService {
 
     }
 
-    public void syncCodeforces(
+    private void syncCodeforces(
             DeveloperMetrics metrics,
             User user) {
 
@@ -145,7 +175,6 @@ public class DeveloperSyncService {
                 user.getCodeforcesHandle().isBlank()) {
 
             return;
-
         }
 
         try {
@@ -155,6 +184,10 @@ public class DeveloperSyncService {
                             user.getCodeforcesHandle()
                     );
 
+            metrics.setCodeforcesHandle(
+                    profile.getHandle()
+            );
+
             metrics.setCodeforcesRating(
                     profile.getRating()
             );
@@ -163,9 +196,13 @@ public class DeveloperSyncService {
                     profile.getRank()
             );
 
+            metrics.setCodeforcesMaxRating(
+                    profile.getMaxRating()
+            );
+
             metrics.setCodeforcesScore(
                     codeforcesService.calculateScore(
-                            user.getCodeforcesHandle()
+                            profile
                     )
             );
 

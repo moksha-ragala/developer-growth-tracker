@@ -1,0 +1,104 @@
+.skillgap-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    margin-top: 30px;
+}
+
+.skillgap-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.skillgap-level-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 35px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.skillgap-level-card span:first-child {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #8B5CF6;
+}
+
+.skillgap-level-card__arrow {
+    color: #22C55E;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.skillgap-level-card p {
+    color: #a1a1aa;
+    line-height: 1.6;
+}
+
+.skillgap-level-card:hover {
+    transform: translateY(-4px);
+    transition: 0.3s ease;
+    box-shadow: 0 20px 50px rgba(139,92,246,0.15);
+}
+
+/* Skill Coverage Glow */
+
+.skill-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.skill-card::before {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    background: rgba(139,92,246,0.15);
+    filter: blur(100px);
+    top: -100px;
+    right: -50px;
+    z-index: 0;
+}
+
+.skill-card > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Missing Skills Chips */
+
+.skill-card__chip {
+    transition: all 0.3s ease;
+}
+
+.skill-card__chip:hover {
+    background: #8B5CF6;
+    color: white;
+    transform: translateY(-3px);
+}
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+
+    .skillgap-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .skillgap-level-card {
+        padding: 25px;
+    }
+
+    .skillgap-level-card span:first-child {
+        font-size: 2rem;
+    }
+
+}

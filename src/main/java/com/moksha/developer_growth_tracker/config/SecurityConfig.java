@@ -31,6 +31,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/auth/**",
                                 "/api/dashboard/**",
+                                "/api/profile/**",
+                                "/api/goals/**",
                                 "/api/developer/**",
                                 "/api/github/**",
                                 "/api/leetcode/**",

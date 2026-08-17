@@ -1,8 +1,10 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.ProgressResponse;
+import com.moksha.developer_growth_tracker.dto.response.ProgressResponse;
 import com.moksha.developer_growth_tracker.entity.ProgressHistory;
+import com.moksha.developer_growth_tracker.entity.User;
 import com.moksha.developer_growth_tracker.repository.ProgressHistoryRepository;
+import com.moksha.developer_growth_tracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -11,21 +13,25 @@ import java.util.List;
 public class ProgressService {
 
     private final ProgressHistoryRepository repository;
+    private final UserRepository userRepository;
 
     public ProgressService(
-            ProgressHistoryRepository repository) {
+            ProgressHistoryRepository repository,
+            UserRepository userRepository) {
 
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
-    public ProgressResponse getProgress(
-            String email) {
+    public ProgressResponse getProgress(String email) {
+
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
 
         List<ProgressHistory> history =
-                repository
-                        .findByEmailOrderByCreatedAtDesc(
-                                email
-                        );
+                repository.findByUserOrderByCreatedAtDesc(user);
 
         if (history.isEmpty()) {
 
@@ -49,16 +55,9 @@ public class ProgressService {
             );
         }
 
-        int current =
-                history.get(0)
-                        .getDeveloperScore();
-
-        int previous =
-                history.get(1)
-                        .getDeveloperScore();
-
-        int growth =
-                current - previous;
+        int current = history.get(0).getDeveloperScore();
+        int previous = history.get(1).getDeveloperScore();
+        int growth = current - previous;
 
         String status;
 

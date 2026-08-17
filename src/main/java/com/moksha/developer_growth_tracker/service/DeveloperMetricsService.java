@@ -1,18 +1,26 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
-import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
-import com.moksha.developer_growth_tracker.dto.LeetcodeStatsResponse;
+import com.moksha.developer_growth_tracker.dto.response.CodeforcesResponse;
+import com.moksha.developer_growth_tracker.exception.ResourceNotFoundException;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubProfileDto;
+import com.moksha.developer_growth_tracker.dto.response.LeetcodeStatsResponse;
 import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
 import com.moksha.developer_growth_tracker.entity.User;
 import com.moksha.developer_growth_tracker.repository.DeveloperMetricsRepository;
 import com.moksha.developer_growth_tracker.repository.UserRepository;
+import com.moksha.developer_growth_tracker.util.ScoreCalculator;
 import org.springframework.stereotype.Service;
+import com.moksha.developer_growth_tracker.integration.github.mapper.GithubMapper;
+import com.moksha.developer_growth_tracker.integration.leetcode.mapper.LeetcodeMapper;
+import com.moksha.developer_growth_tracker.integration.codeforces.mapper.CodeforcesMapper;
+
 
 import java.time.LocalDateTime;
 
 @Service
 public class DeveloperMetricsService {
+
+    private final ScoreCalculator scoreCalculator;
 
     private final UserRepository userRepository;
 
@@ -20,14 +28,35 @@ public class DeveloperMetricsService {
 
     private final DeveloperSyncService developerSyncService;
 
-    public DeveloperMetricsService(
-            UserRepository userRepository,
-            DeveloperMetricsRepository developerMetricsRepository,
-            DeveloperSyncService developerSyncService) {
+    private final GithubMapper githubMapper;
+
+    private final LeetcodeMapper leetcodeMapper;
+
+    private final CodeforcesMapper codeforcesMapper;
+
+    private final ProgressHistoryService progressHistoryService;
+
+    private final GoalService goalService;
+
+    public DeveloperMetricsService(UserRepository userRepository,
+                                   DeveloperMetricsRepository developerMetricsRepository,
+                                   DeveloperSyncService developerSyncService,
+                                   GithubMapper githubMapper,
+                                   LeetcodeMapper leetcodeMapper,
+                                   CodeforcesMapper codeforcesMapper,
+                                   ScoreCalculator scoreCalculator,
+                                   ProgressHistoryService progressHistoryService,
+                                   GoalService goalService) {
 
         this.userRepository = userRepository;
         this.developerMetricsRepository = developerMetricsRepository;
         this.developerSyncService = developerSyncService;
+        this.githubMapper = githubMapper;
+        this.leetcodeMapper = leetcodeMapper;
+        this.codeforcesMapper = codeforcesMapper;
+        this.scoreCalculator = scoreCalculator;
+        this.progressHistoryService = progressHistoryService;
+        this.goalService = goalService;
     }
 
     public DeveloperMetrics getMetrics(String email) {
@@ -65,36 +94,45 @@ public class DeveloperMetricsService {
         return needsRefresh(metrics);
     }
 
-    public DeveloperMetrics refreshUserMetrics(
-            String email) {
+    public DeveloperMetrics refreshUserMetrics(String email) {
+
+        System.out.println("REFRESH REQUEST FOR: " + email);
 
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResourceNotFoundException("User not found"));
 
-        DeveloperMetrics metrics =
-                developerMetricsRepository
-                        .findByUser(user)
-                        .orElseThrow(() ->
-                                new RuntimeException("Metrics not found"));
+        DeveloperMetrics metrics = developerMetricsRepository
+                .findByUser(user)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Metrics not found"));
 
-        if (!needsRefresh(metrics)) {
-            return metrics;
-        }
+        System.out.println("Current Last Updated: " + metrics.getLastUpdated());
 
-        developerSyncService.syncAllPlatforms(
-                metrics,
-                user
-        );
+        boolean refresh = needsRefresh(metrics);
+        System.out.println("Needs Refresh: " + refresh);
+
+//        if (!refresh) {
+//            System.out.println("Skipping refresh.");
+//            return metrics;
+//        }
+
+        System.out.println("CALLING syncAllPlatforms()");
+
+        developerSyncService.syncAllPlatforms(metrics, user);
 
         calculateDeveloperScore(metrics);
 
-        metrics.setLastUpdated(
-                LocalDateTime.now()
-        );
+        metrics.setLastUpdated(LocalDateTime.now());
 
         developerMetricsRepository.save(metrics);
+
+        progressHistoryService.saveHistory(user, metrics);
+
+        goalService.updateGoalProgress(user, metrics);
+
+        System.out.println("Saved successfully.");
 
         return metrics;
     }
@@ -103,120 +141,33 @@ public class DeveloperMetricsService {
     // Cached GitHub Profile
     // =====================================================
 
-    public GithubProfileResponse getGithubProfile(
-            String email) {
+    public GithubProfileDto getGithubProfile(String email) {
 
-        DeveloperMetrics metrics =
-                getMetrics(email);
-
-        GithubProfileResponse response =
-                new GithubProfileResponse();
-
-        response.setLogin(
-                metrics.getGithubLogin()
+        return githubMapper.toResponse(
+                getMetrics(email)
         );
-
-        response.setBio(
-                metrics.getGithubBio()
-        );
-
-        response.setFollowers(
-                metrics.getGithubFollowers()
-        );
-
-        response.setFollowing(
-                metrics.getGithubFollowing()
-        );
-
-        response.setPublic_repos(
-                metrics.getGithubRepositories()
-        );
-
-        response.setHtml_url(
-                metrics.getGithubProfileUrl()
-        );
-
-        return response;
     }
 
-    // =====================================================
-    // Cached LeetCode Stats
-    // =====================================================
+// =====================================================
+// Cached LeetCode Stats
+// =====================================================
 
-    public LeetcodeStatsResponse getLeetcodeStats(
-            String email) {
+    public LeetcodeStatsResponse getLeetcodeStats(String email) {
 
-        DeveloperMetrics metrics =
-                getMetrics(email);
-
-        LeetcodeStatsResponse response =
-                new LeetcodeStatsResponse();
-
-        response.setTotalSolved(
-                metrics.getLeetcodeTotal()
+        return leetcodeMapper.toResponse(
+                getMetrics(email)
         );
-
-        response.setEasySolved(
-                metrics.getLeetcodeEasy()
-        );
-
-        response.setMediumSolved(
-                metrics.getLeetcodeMedium()
-        );
-
-        response.setHardSolved(
-                metrics.getLeetcodeHard()
-        );
-
-        response.setBadges(
-                metrics.getLeetcodeBadges()
-        );
-
-        response.setActiveDays(
-                metrics.getLeetcodeActiveDays()
-        );
-
-        response.setMaxStreak(
-                metrics.getLeetcodeMaxStreak()
-        );
-
-        response.setSubmissionsLastYear(
-                metrics.getLeetcodeSubmissionsLastYear()
-        );
-
-        return response;
     }
 
     // =====================================================
     // Cached Codeforces Profile
     // =====================================================
 
-    public CodeforcesResponse getCodeforcesProfile(
-            String email) {
+    public CodeforcesResponse getCodeforcesProfile(String email) {
 
-        DeveloperMetrics metrics =
-                getMetrics(email);
-
-        CodeforcesResponse response =
-                new CodeforcesResponse();
-
-        response.setHandle(
-                metrics.getCodeforcesHandle()
+        return codeforcesMapper.toResponse(
+                getMetrics(email)
         );
-
-        response.setRating(
-                metrics.getCodeforcesRating()
-        );
-
-        response.setMaxRating(
-                metrics.getCodeforcesMaxRating()
-        );
-
-        response.setRank(
-                metrics.getCodeforcesRank()
-        );
-
-        return response;
     }
 
     // =====================================================
@@ -226,13 +177,12 @@ public class DeveloperMetricsService {
     private void calculateDeveloperScore(
             DeveloperMetrics metrics) {
 
-        int score =
-                metrics.getGithubScore()
-                        + metrics.getLeetcodeScore()
-                        + metrics.getCodeforcesScore();
-
         metrics.setDeveloperScore(
-                score / 3
+                scoreCalculator.calculateDeveloperScore(
+                        metrics.getGithubScore(),
+                        metrics.getLeetcodeScore(),
+                        metrics.getCodeforcesScore()
+                )
         );
     }
 

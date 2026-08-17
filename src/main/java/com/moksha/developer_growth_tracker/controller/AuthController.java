@@ -1,9 +1,9 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.LoginRequest;
-import com.moksha.developer_growth_tracker.dto.ProfileResponse;
-import com.moksha.developer_growth_tracker.dto.RegisterRequest;
-import com.moksha.developer_growth_tracker.dto.UpdateProfileRequest;
+import com.moksha.developer_growth_tracker.dto.request.LoginRequest;
+import com.moksha.developer_growth_tracker.dto.response.ProfileResponse;
+import com.moksha.developer_growth_tracker.dto.request.RegisterRequest;
+import com.moksha.developer_growth_tracker.dto.request.UpdateProfileRequest;
 import com.moksha.developer_growth_tracker.service.UserService;
 import org.springframework.web.bind.annotation.*;
 

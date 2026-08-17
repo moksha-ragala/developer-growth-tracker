@@ -1,9 +1,11 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.DeveloperAssessmentResponse;
+import com.moksha.developer_growth_tracker.dto.response.DeveloperAssessmentResponse;
 import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
 import com.moksha.developer_growth_tracker.entity.User;
 import com.moksha.developer_growth_tracker.repository.UserRepository;
+import com.moksha.developer_growth_tracker.mapper.AssessmentMapper;
+import com.moksha.developer_growth_tracker.service.UserSkillService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -18,14 +20,115 @@ public class AssessmentService {
 
     private final DeveloperMetricsService developerMetricsService;
 
+    private final AssessmentMapper assessmentMapper;
+
+    private final UserSkillService userSkillService;
+
     public AssessmentService(
             UserRepository userRepository,
             SkillMatrixService skillMatrixService,
-            DeveloperMetricsService developerMetricsService) {
+            DeveloperMetricsService developerMetricsService,
+            AssessmentMapper assessmentMapper,
+            UserSkillService userSkillService) {
 
         this.userRepository = userRepository;
         this.skillMatrixService = skillMatrixService;
         this.developerMetricsService = developerMetricsService;
+        this.assessmentMapper = assessmentMapper;
+        this.userSkillService = userSkillService;
+    }
+
+    private List<String> getCurrentSkills(User user) {
+
+        return List.of(
+                "Java",
+                "Spring Boot",
+                "MySQL"
+        );
+    }
+
+    private List<String> getMissingSkills(
+            List<String> requiredSkills,
+            List<String> currentSkills) {
+
+        List<String> missing =
+                new ArrayList<>(requiredSkills);
+
+        missing.removeAll(currentSkills);
+
+        return missing;
+    }
+
+    private int calculateSkillCoverage(
+            List<String> requiredSkills,
+            List<String> currentSkills) {
+
+        if (requiredSkills.isEmpty()) {
+            return 100;
+        }
+
+        return (currentSkills.size() * 100)
+                / requiredSkills.size();
+    }
+
+    private int calculateDeveloperScore(
+            int github,
+            int leetcode,
+            int codeforces) {
+
+        int total = github + leetcode + codeforces;
+
+        int sources = 0;
+
+        if (github > 0) sources++;
+        if (leetcode > 0) sources++;
+        if (codeforces > 0) sources++;
+
+        return sources > 0 ? total / sources : 0;
+    }
+
+    private String determineLevel(
+            int skillCoverage) {
+
+        if (skillCoverage < 40) {
+            return "Beginner";
+        }
+
+        if (skillCoverage < 75) {
+            return "Intermediate";
+        }
+
+        return "Advanced";
+    }
+
+    private String determineNextLevel(
+            String level) {
+
+        return switch (level) {
+            case "Beginner" -> "Intermediate";
+            case "Intermediate" -> "Advanced";
+            default -> "Expert";
+        };
+    }
+
+    private String determineDeveloperType(
+            int githubScore,
+            int leetcodeScore) {
+
+        if (githubScore >= 70 &&
+                leetcodeScore >= 70) {
+            return "Full Stack Problem Solver";
+        }
+
+        if (leetcodeScore >= 70) {
+            return "DSA Specialist";
+        }
+
+        if (githubScore >= 70) {
+            return "Project Builder";
+        }
+
+        return "Java Full Stack Builder";
     }
 
     public DeveloperAssessmentResponse assess(
@@ -43,22 +146,14 @@ public class AssessmentService {
 
         List<String> requiredSkills =
                 skillMatrixService.getRequiredSkills(role);
-
-        List<String> currentSkills = List.of(
-                "Java",
-                "Spring Boot",
-                "MySQL"
-        );
+        List<String> currentSkills =
+                userSkillService.getUserSkills(user);
 
         List<String> missingSkills =
-                new ArrayList<>(requiredSkills);
-
-        missingSkills.removeAll(currentSkills);
+                getMissingSkills(requiredSkills, currentSkills);
 
         int skillCoverage =
-                (currentSkills.size() * 100)
-                        / requiredSkills.size();
-
+                calculateSkillCoverage(requiredSkills, currentSkills);
         int githubScore =
                 metrics.getGithubScore();
 
@@ -90,54 +185,25 @@ public class AssessmentService {
         }
 
         int developerScore =
-                sources > 0
-                        ? total / sources
-                        : 0;
+                calculateDeveloperScore(
+                        githubScore,
+                        leetcodeScore,
+                        codeforcesScore
+                );
 
-        String level;
-        String nextLevel;
+        String level =
+                determineLevel(skillCoverage);
 
-        if (skillCoverage < 40) {
+        String nextLevel =
+                determineNextLevel(level);
 
-            level = "Beginner";
-            nextLevel = "Intermediate";
+        String developerType =
+                determineDeveloperType(
+                        githubScore,
+                        leetcodeScore
+                );
 
-        } else if (skillCoverage < 75) {
-
-            level = "Intermediate";
-            nextLevel = "Advanced";
-
-        } else {
-
-            level = "Advanced";
-            nextLevel = "Expert";
-        }
-
-        String developerType;
-
-        if (githubScore >= 70 &&
-                leetcodeScore >= 70) {
-
-            developerType =
-                    "Full Stack Problem Solver";
-
-        } else if (leetcodeScore >= 70) {
-
-            developerType =
-                    "DSA Specialist";
-
-        } else if (githubScore >= 70) {
-
-            developerType =
-                    "Project Builder";
-
-        } else {
-
-            developerType =
-                    "Java Full Stack Builder";
-        }
-
-        return new DeveloperAssessmentResponse(
+        return assessmentMapper.toResponse(
                 role,
                 skillCoverage,
                 level,

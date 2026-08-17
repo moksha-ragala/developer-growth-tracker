@@ -68,6 +68,16 @@ public class DeveloperMetrics {
 
     private Integer leetcodeRanking = 0;
 
+    public Integer getLeetcodeReputation() {
+        return leetcodeReputation;
+    }
+
+    public void setLeetcodeReputation(Integer leetcodeReputation) {
+        this.leetcodeReputation = leetcodeReputation;
+    }
+
+    private Integer leetcodeReputation = 0;
+
     private Integer leetcodeContestRating = 0;
 
     private Integer leetcodeBadges = 0;
@@ -76,7 +86,6 @@ public class DeveloperMetrics {
 
     private Integer leetcodeMaxStreak = 0;
 
-    private Integer leetcodeSubmissionsLastYear = 0;
 
     // =====================================================
     // Codeforces
@@ -172,13 +181,6 @@ public class DeveloperMetrics {
         this.leetcodeMaxStreak = leetcodeMaxStreak;
     }
 
-    public Integer getLeetcodeSubmissionsLastYear() {
-        return leetcodeSubmissionsLastYear;
-    }
-
-    public void setLeetcodeSubmissionsLastYear(Integer leetcodeSubmissionsLastYear) {
-        this.leetcodeSubmissionsLastYear = leetcodeSubmissionsLastYear;
-    }
 
     public String getCodeforcesHandle() {
         return codeforcesHandle;

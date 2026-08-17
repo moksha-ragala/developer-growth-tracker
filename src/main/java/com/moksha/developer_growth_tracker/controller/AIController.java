@@ -1,7 +1,7 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.ChatRequest;
-import com.moksha.developer_growth_tracker.dto.ChatResponse;
+import com.moksha.developer_growth_tracker.dto.request.ChatRequest;
+import com.moksha.developer_growth_tracker.dto.response.ChatResponse;
 import com.moksha.developer_growth_tracker.service.AIService;
 import org.springframework.web.bind.annotation.*;
 

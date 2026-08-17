@@ -1,6 +1,6 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.DashboardResponse;
+import com.moksha.developer_growth_tracker.dto.response.DashboardResponse;
 import com.moksha.developer_growth_tracker.service.DashboardService;
 import org.springframework.web.bind.annotation.*;
 

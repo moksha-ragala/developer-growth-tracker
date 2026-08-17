@@ -1,7 +1,10 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.*;
+import com.moksha.developer_growth_tracker.dto.internal.DeveloperContext;
+import com.moksha.developer_growth_tracker.dto.response.*;
 import com.moksha.developer_growth_tracker.entity.ChatHistory;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubAnalyticsDto;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubProfileDto;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -12,12 +15,15 @@ public class PromptBuilderService {
             DeveloperContext context,
             String userMessage) {
 
-        DashboardResponse dashboard = context.getDashboard();
+        StringBuilder prompt = new StringBuilder();
 
-        GithubAnalyticsResponse github =
+        DashboardResponse dashboard =
+                context.getDashboard();
+
+        GithubAnalyticsDto githubAnalytics =
                 context.getGithubAnalytics();
 
-        GithubProfileResponse githubProfile =
+        GithubProfileDto githubProfile =
                 context.getGithubProfile();
 
         LeetcodeStatsResponse leetcode =
@@ -32,187 +38,284 @@ public class PromptBuilderService {
         RoadmapResponse roadmap =
                 context.getRoadmap();
 
-        StringBuilder prompt = new StringBuilder();
+        CodeforcesResponse codeforces =
+                context.getCodeforces();
 
-        if(type == QuestionType.GENERAL){
-
-            return """
-You are DevCoach AI.
-
-Answer naturally like ChatGPT.
-
-Do not mention the developer profile.
-
-User Question:
-
-"""
-                    + userMessage;
-
-        }
+        // =====================================================
+        // SYSTEM INSTRUCTIONS
+        // =====================================================
 
         prompt.append("""
-You are DevCoach AI.
+                You are DevCoach AI.
 
-You are NOT Gemini.
+                You are the built-in AI mentor inside the
+                Developer Growth Tracker application.
 
-You are the built-in AI mentor inside the Developer Growth Tracker platform.
+                You must use the developer information provided
+                below to answer the user's question.
 
-Your job is to mentor developers using ONLY the profile below.
+                Never claim that you do not have access to the
+                developer's profile when profile information is
+                provided below.
 
-Always address the user by name.
+                Never mention Gemini, Google, LLM, or internal AI
+                implementation details.
 
-Never say "As an AI language model..."
+                Always personalize the response using the available
+                developer information.
 
-Never mention Google, Gemini or LLM.
+                Never invent information that is not present in
+                the developer profile.
 
-Give practical software engineering advice.
+                If some information is unavailable, simply do not
+                make assumptions about it.
 
-If the user asks career questions,
-use their current profile.
+                Address the developer by name whenever the name is
+                available.
 
-If the user asks coding questions,
-answer like a Senior Software Engineer.
+                For career questions, use the target role, skills,
+                scores, strengths, weaknesses, and roadmap.
 
-Keep answers practical.
+                For coding questions, answer like a Senior Software
+                Engineer while considering the developer's current
+                level when relevant.
 
-========================================
-DEVELOPER PROFILE
-========================================
+                Keep answers practical, useful, and reasonably concise.
 
-""");
+                =====================================================
+                DEVELOPER PROFILE
+                =====================================================
+
+                """);
+
+        // =====================================================
+        // BASIC PROFILE
+        // =====================================================
 
         if (dashboard != null) {
 
-            prompt.append("Name : ")
-                    .append(dashboard.getName())
+            prompt.append("Name: ")
+                    .append(value(dashboard.getName()))
                     .append("\n");
 
-            prompt.append("Target Role : ")
-                    .append(dashboard.getTargetRole())
+            prompt.append("Target Role: ")
+                    .append(value(dashboard.getTargetRole()))
                     .append("\n");
 
-            prompt.append("Developer Score : ")
-                    .append(dashboard.getDeveloperScore())
+            prompt.append("Developer Score: ")
+                    .append(value(dashboard.getDeveloperScore()))
                     .append("/100\n");
 
-            prompt.append("Current Level : ")
-                    .append(dashboard.getLevel())
+            prompt.append("Current Level: ")
+                    .append(value(dashboard.getLevel()))
                     .append("\n");
 
-            prompt.append("Developer Type : ")
-                    .append(dashboard.getDeveloperType())
+            prompt.append("Developer Type: ")
+                    .append(value(dashboard.getDeveloperType()))
                     .append("\n");
 
-            prompt.append("Skill Coverage : ")
-                    .append(dashboard.getSkillCoverage())
-                    .append("%\n\n");
+            prompt.append("Skill Coverage: ")
+                    .append(value(dashboard.getSkillCoverage()))
+                    .append("%\n");
 
-            prompt.append("Missing Skills:\n");
+            prompt.append("\nMissing Skills:\n");
 
-            if (dashboard.getMissingSkills() != null) {
+            if (dashboard.getMissingSkills() != null
+                    && !dashboard.getMissingSkills().isEmpty()) {
 
-                dashboard.getMissingSkills()
-                        .forEach(skill ->
-                                prompt.append("- ")
-                                        .append(skill)
-                                        .append("\n"));
+                for (String skill :
+                        dashboard.getMissingSkills()) {
+
+                    prompt.append("- ")
+                            .append(skill)
+                            .append("\n");
+                }
+
+            } else {
+
+                prompt.append("- None\n");
             }
 
             prompt.append("\n");
         }
 
+        // =====================================================
+        // GITHUB
+        // =====================================================
+
         prompt.append("""
-========================================
-GITHUB
-========================================
+                =====================================================
+                GITHUB
+                =====================================================
 
-""");
+                """);
 
-        if (github != null) {
+        if (githubProfile != null) {
 
-            prompt.append("Repositories : ")
-                    .append(github.getPublicRepos())
+            prompt.append("Username: ")
+                    .append(value(githubProfile.getLogin()))
                     .append("\n");
 
-            prompt.append("Followers : ")
-                    .append(github.getFollowers())
+            prompt.append("Bio: ")
+                    .append(value(githubProfile.getBio()))
                     .append("\n");
 
-            prompt.append("Commits : ")
-                    .append(github.getTotalCommits())
+            prompt.append("Followers: ")
+                    .append(value(githubProfile.getFollowers()))
                     .append("\n");
 
-            prompt.append("GitHub Score : ")
-                    .append(github.getDeveloperScore())
-                    .append("\n\n");
+            prompt.append("Following: ")
+                    .append(value(githubProfile.getFollowing()))
+                    .append("\n");
+
+            prompt.append("Public Repositories: ")
+                    .append(value(githubProfile.getPublic_repos()))
+                    .append("\n");
+
+            prompt.append("Profile URL: ")
+                    .append(value(githubProfile.getHtml_url()))
+                    .append("\n");
         }
 
-        prompt.append("""
-========================================
-LEETCODE
-========================================
+        if (githubAnalytics != null) {
 
-""");
+            prompt.append("GitHub Score: ")
+                    .append(value(githubAnalytics.getDeveloperScore()))
+                    .append("\n");
+
+            prompt.append("Total Commits: ")
+                    .append(value(githubAnalytics.getTotalCommits()))
+                    .append("\n");
+        }
+
+        prompt.append("\n");
+
+        // =====================================================
+        // LEETCODE
+        // =====================================================
+
+        prompt.append("""
+                =====================================================
+                LEETCODE
+                =====================================================
+
+                """);
 
         if (leetcode != null) {
 
-            prompt.append("Solved : ")
-                    .append(leetcode.getTotalSolved())
+            prompt.append("Total Solved: ")
+                    .append(value(leetcode.getTotalSolved()))
                     .append("\n");
 
-            prompt.append("Easy : ")
-                    .append(leetcode.getEasySolved())
+            prompt.append("Easy Solved: ")
+                    .append(value(leetcode.getEasySolved()))
                     .append("\n");
 
-            prompt.append("Medium : ")
-                    .append(leetcode.getMediumSolved())
+            prompt.append("Medium Solved: ")
+                    .append(value(leetcode.getMediumSolved()))
                     .append("\n");
 
-            prompt.append("Hard : ")
-                    .append(leetcode.getHardSolved())
+            prompt.append("Hard Solved: ")
+                    .append(value(leetcode.getHardSolved()))
                     .append("\n");
 
-            prompt.append("Max Streak : ")
-                    .append(leetcode.getMaxStreak())
+            prompt.append("Ranking: ")
+                    .append(value(leetcode.getRanking()))
                     .append("\n");
 
-            prompt.append("Badges : ")
-                    .append(leetcode.getBadges())
-                    .append("\n\n");
+            prompt.append("Reputation: ")
+                    .append(value(leetcode.getReputation()))
+                    .append("\n");
+
+            prompt.append("Badges: ")
+                    .append(value(leetcode.getBadges()))
+                    .append("\n");
+
+            prompt.append("Active Days: ")
+                    .append(value(leetcode.getActiveDays()))
+                    .append("\n");
+
+            prompt.append("Maximum Streak: ")
+                    .append(value(leetcode.getMaxStreak()))
+                    .append("\n");
         }
 
-        prompt.append("""
-========================================
-PROGRESS
-========================================
+        prompt.append("\n");
 
-""");
+        // =====================================================
+        // CODEFORCES
+        // =====================================================
+
+        prompt.append("""
+                =====================================================
+                CODEFORCES
+                =====================================================
+
+                """);
+
+        if (codeforces != null) {
+
+            prompt.append("Handle: ")
+                    .append(value(codeforces.getHandle()))
+                    .append("\n");
+
+            prompt.append("Rating: ")
+                    .append(value(codeforces.getRating()))
+                    .append("\n");
+
+            prompt.append("Rank: ")
+                    .append(value(codeforces.getRank()))
+                    .append("\n");
+
+            prompt.append("Maximum Rating: ")
+                    .append(value(codeforces.getMaxRating()))
+                    .append("\n");
+        }
+
+        prompt.append("\n");
+
+        // =====================================================
+        // PROGRESS
+        // =====================================================
+
+        prompt.append("""
+                =====================================================
+                PROGRESS
+                =====================================================
+
+                """);
 
         if (progress != null) {
 
-            prompt.append("Current Score : ")
-                    .append(progress.getCurrentScore())
+            prompt.append("Current Score: ")
+                    .append(value(progress.getCurrentScore()))
                     .append("\n");
 
-            prompt.append("Previous Score : ")
-                    .append(progress.getPreviousScore())
+            prompt.append("Previous Score: ")
+                    .append(value(progress.getPreviousScore()))
                     .append("\n");
 
-            prompt.append("Growth : ")
-                    .append(progress.getGrowth())
+            prompt.append("Growth: ")
+                    .append(value(progress.getGrowth()))
                     .append("\n");
 
-            prompt.append("Status : ")
-                    .append(progress.getStatus())
-                    .append("\n\n");
+            prompt.append("Status: ")
+                    .append(value(progress.getStatus()))
+                    .append("\n");
         }
 
-        prompt.append("""
-========================================
-AI INSIGHTS
-========================================
+        prompt.append("\n");
 
-""");
+        // =====================================================
+        // INSIGHTS
+        // =====================================================
+
+        prompt.append("""
+                =====================================================
+                INSIGHTS
+                =====================================================
+
+                """);
 
         if (insights != null) {
 
@@ -220,101 +323,179 @@ AI INSIGHTS
 
             if (insights.getStrengths() != null) {
 
-                insights.getStrengths()
-                        .forEach(s ->
-                                prompt.append("- ")
-                                        .append(s)
-                                        .append("\n"));
+                for (String skill :
+                        insights.getStrengths()) {
+
+                    prompt.append("- ")
+                            .append(skill)
+                            .append("\n");
+                }
             }
 
             prompt.append("\nWeaknesses:\n");
 
             if (insights.getWeaknesses() != null) {
 
-                insights.getWeaknesses()
-                        .forEach(s ->
-                                prompt.append("- ")
-                                        .append(s)
-                                        .append("\n"));
+                for (String skill :
+                        insights.getWeaknesses()) {
+
+                    prompt.append("- ")
+                            .append(skill)
+                            .append("\n");
+                }
             }
 
             prompt.append("\nRecommendation:\n")
-                    .append(insights.getRecommendation())
-                    .append("\n\n");
+                    .append(value(insights.getRecommendation()))
+                    .append("\n");
+
+            prompt.append("Estimated Months To Next Level: ")
+                    .append(value(
+                            insights.getEstimatedMonthsToNextLevel()
+                    ))
+                    .append("\n");
         }
 
+        prompt.append("\n");
+
+        // =====================================================
+        // ROADMAP
+        // =====================================================
+
         prompt.append("""
-========================================
-ROADMAP
-========================================
+                =====================================================
+                ROADMAP
+                =====================================================
 
-""");
+                """);
 
-        if (roadmap != null &&
-                roadmap.getRoadmap() != null) {
+        if (roadmap != null
+                && roadmap.getRoadmap() != null
+                && !roadmap.getRoadmap().isEmpty()) {
 
-            int i = 1;
+            int index = 1;
 
-            for (String step : roadmap.getRoadmap()) {
+            for (String step :
+                    roadmap.getRoadmap()) {
 
-                prompt.append(i++)
+                prompt.append(index++)
                         .append(". ")
                         .append(step)
                         .append("\n");
             }
+
+        } else {
+
+            prompt.append("No roadmap data available.\n");
         }
+
+        prompt.append("\n");
+
+        // =====================================================
+        // PREVIOUS CONVERSATION
+        // =====================================================
+
         prompt.append("""
-========================================
-PREVIOUS CONVERSATION
-========================================
+                =====================================================
+                PREVIOUS CONVERSATION
+                =====================================================
 
-""");
+                """);
 
-        if (context.getChatHistory() != null &&
-                !context.getChatHistory().isEmpty()) {
+        if (context.getChatHistory() != null
+                && !context.getChatHistory().isEmpty()) {
 
-            for (ChatHistory chat : context.getChatHistory()) {
+            for (ChatHistory chat :
+                    context.getChatHistory()) {
 
                 prompt.append(chat.getRole())
                         .append(": ")
                         .append(chat.getMessage())
-                        .append("\n\n");
+                        .append("\n");
             }
+
+        } else {
+
+            prompt.append("No previous conversation.\n");
         }
+
+        // =====================================================
+        // QUESTION TYPE
+        // =====================================================
 
         prompt.append("""
 
-========================================
-USER QUESTION
-========================================
+                =====================================================
+                QUESTION TYPE
+                =====================================================
 
-""");
+                """);
+
+        prompt.append(value(type))
+                .append("\n\n");
+
+        // =====================================================
+        // USER QUESTION
+        // =====================================================
+
+        prompt.append("""
+                =====================================================
+                USER QUESTION
+                =====================================================
+
+                """);
 
         prompt.append(userMessage);
 
+        // =====================================================
+        // ANSWER RULES
+        // =====================================================
+
         prompt.append("""
 
-========================================
-HOW YOU SHOULD ANSWER
-========================================
+                =====================================================
+                ANSWER RULES
+                =====================================================
 
-1. Personalize every answer.
+                1. Directly answer the user's question.
 
-2. Use the developer profile.
+                2. Use the developer profile above whenever relevant.
 
-3. Mention weak areas if relevant.
+                3. Do not claim that profile information is unavailable
+                   when it is present above.
 
-4. Suggest projects whenever possible.
+                4. Do not invent GitHub, LeetCode, Codeforces,
+                   skill, or career information.
 
-5. Recommend technologies based on target role.
+                5. If discussing career development, relate the
+                   answer to the target role.
 
-6. Keep answers concise.
+                6. If discussing weaknesses, use the actual missing
+                   skills and available insights.
 
-7. Never invent profile information.
+                7. If recommending technologies, prioritize skills
+                   relevant to the target role.
 
-8. Encourage the developer.
-""");
+                8. If suggesting projects, suggest projects that
+                   address the developer's missing skills.
+
+                9. If discussing coding, provide technically accurate
+                   and practical guidance.
+
+                10. Keep the response clear and concise.
+
+                11. Encourage the developer without giving generic
+                    motivational filler.
+
+                """);
 
         return prompt.toString();
+    }
+
+    private String value(Object value) {
+
+        return value == null
+                ? "Not available"
+                : String.valueOf(value);
     }
 }

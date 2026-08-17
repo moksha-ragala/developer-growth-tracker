@@ -1,7 +1,7 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.*;
-
+import com.moksha.developer_growth_tracker.dto.internal.DeveloperContext;
+import com.moksha.developer_growth_tracker.dto.response.*;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -9,8 +9,6 @@ public class AIService {
 
     private final DashboardService dashboardService;
     private final UserService userService;
-    private final GithubService githubService;
-    private final LeetcodeService leetcodeService;
     private final ProgressService progressService;
     private final InsightsService insightsService;
     private final RoadmapService roadmapService;
@@ -18,12 +16,11 @@ public class AIService {
     private final GeminiService geminiService;
     private final ChatHistoryService chatHistoryService;
     private final QuestionClassifierService classifierService;
-
+    private final DeveloperMetricsService developerMetricsService;
     public AIService(
             DashboardService dashboardService,
             UserService userService,
-            GithubService githubService,
-            LeetcodeService leetcodeService,
+            DeveloperMetricsService developerMetricsService,
             ProgressService progressService,
             InsightsService insightsService,
             RoadmapService roadmapService,
@@ -32,8 +29,7 @@ public class AIService {
 
         this.dashboardService = dashboardService;
         this.userService = userService;
-        this.githubService = githubService;
-        this.leetcodeService = leetcodeService;
+        this.developerMetricsService = developerMetricsService;
         this.progressService = progressService;
         this.insightsService = insightsService;
         this.roadmapService = roadmapService;
@@ -119,49 +115,28 @@ public class AIService {
 
         } catch (Exception ignored) {
         }
-
         try {
 
-            ProfileResponse profile =
-                    userService.getProfile(email);
+            context.setGithubProfile(
+                    developerMetricsService.getGithubProfile(email)
+            );
 
-            if (profile.getGithubUsername() != null) {
+            context.setLeetcode(
+                    developerMetricsService.getLeetcodeStats(email)
+            );
 
-                context.setGithubProfile(
-
-                        githubService.getGithubProfile(
-                                profile.getGithubUsername()
-                        )
-                );
-
-                context.setGithubAnalytics(
-
-                        githubService.getAnalytics(
-                                profile.getGithubUsername()
-                        )
-                );
-            }
-
-            if (profile.getLeetcodeUsername() != null) {
-
-                context.setLeetcode(
-
-                        leetcodeService.getStats(
-                                profile.getLeetcodeUsername()
-                        )
-                );
-            }
+            context.setCodeforces(
+                    developerMetricsService.getCodeforcesProfile(email)
+            );
 
         } catch (Exception ignored) {
         }
 
         context.setChatHistory(
-
-                chatHistoryService
-                        .getRecentMessages(email)
+                chatHistoryService.getRecentMessages(email)
         );
 
         return context;
-    }
 
+    }
 }

@@ -1,7 +1,7 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.DeveloperAssessmentResponse;
-import com.moksha.developer_growth_tracker.dto.RoadmapResponse;
+import com.moksha.developer_growth_tracker.dto.response.DeveloperAssessmentResponse;
+import com.moksha.developer_growth_tracker.dto.response.RoadmapResponse;
 import org.springframework.stereotype.Service;
 
 @Service

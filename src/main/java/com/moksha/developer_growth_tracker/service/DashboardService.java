@@ -1,9 +1,10 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.DashboardResponse;
-import com.moksha.developer_growth_tracker.dto.DeveloperAssessmentResponse;
-import com.moksha.developer_growth_tracker.dto.RoadmapResponse;
+import com.moksha.developer_growth_tracker.dto.response.DashboardResponse;
+import com.moksha.developer_growth_tracker.dto.response.DeveloperAssessmentResponse;
+import com.moksha.developer_growth_tracker.dto.response.RoadmapResponse;
 import com.moksha.developer_growth_tracker.entity.User;
+import com.moksha.developer_growth_tracker.mapper.DashboardMapper;
 import com.moksha.developer_growth_tracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -13,23 +14,26 @@ public class DashboardService {
     private final UserRepository userRepository;
     private final AssessmentService assessmentService;
     private final RoadmapService roadmapService;
+    private final DashboardMapper dashboardMapper;
 
     public DashboardService(
             UserRepository userRepository,
             AssessmentService assessmentService,
-            RoadmapService roadmapService) {
+            RoadmapService roadmapService,
+            DashboardMapper dashboardMapper) {
 
         this.userRepository = userRepository;
         this.assessmentService = assessmentService;
         this.roadmapService = roadmapService;
+        this.dashboardMapper = dashboardMapper;
     }
 
     public DashboardResponse getDashboard(
             String email) {
 
-        User user =
-                userRepository.findByEmail(email)
-                        .orElseThrow();
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow();
 
         DeveloperAssessmentResponse assessment =
                 assessmentService.assess(email);
@@ -37,18 +41,10 @@ public class DashboardService {
         RoadmapResponse roadmap =
                 roadmapService.generateRoadmap(email);
 
-        return new DashboardResponse(
-                user.getName(),
-                user.getTargetRole(),
-                assessment.getDeveloperScore(),
-                assessment.getLevel(),
-                assessment.getDeveloperType(),
-                assessment.getGithubScore(),
-                assessment.getLeetcodeScore(),
-                assessment.getCodeforcesScore(),
-                assessment.getSkillCoverage(),
-                assessment.getMissingSkills(),
-                roadmap.getRoadmap()
+        return dashboardMapper.toResponse(
+                user,
+                assessment,
+                roadmap
         );
     }
 }

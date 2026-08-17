@@ -1,9 +1,6 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
-import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
-import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
-import com.moksha.developer_growth_tracker.dto.LeetcodeStatsResponse;
+import com.moksha.developer_growth_tracker.dto.response.CodeforcesResponse;
 import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
 import com.moksha.developer_growth_tracker.entity.User;
 import org.springframework.stereotype.Service;
@@ -29,6 +26,8 @@ public class DeveloperSyncService {
             DeveloperMetrics metrics,
             User user) {
 
+        System.out.println("===== SYNC STARTED =====");
+
         syncGithub(metrics, user);
 
         syncLeetcode(metrics, user);
@@ -36,57 +35,22 @@ public class DeveloperSyncService {
         syncCodeforces(metrics, user);
     }
 
+    // =====================================================
+    // GitHub
+    // =====================================================
+
     private void syncGithub(
             DeveloperMetrics metrics,
             User user) {
 
         if (user.getGithubUsername() == null ||
                 user.getGithubUsername().isBlank()) {
-
             return;
         }
 
         try {
 
-            GithubProfileResponse profile =
-                    githubService.getGithubProfile(
-                            user.getGithubUsername()
-                    );
-
-            GithubAnalyticsResponse analytics =
-                    githubService.calculateAnalytics(
-                            profile
-                    );
-
-            // Profile
-            metrics.setGithubLogin(
-                    profile.getLogin()
-            );
-
-            metrics.setGithubBio(
-                    profile.getBio()
-            );
-
-            metrics.setGithubProfileUrl(
-                    profile.getHtml_url()
-            );
-
-            // Metrics
-            metrics.setGithubFollowers(
-                    profile.getFollowers()
-            );
-
-            metrics.setGithubFollowing(
-                    profile.getFollowing()
-            );
-
-            metrics.setGithubRepositories(
-                    profile.getPublic_repos()
-            );
-
-            metrics.setGithubScore(
-                    analytics.getDeveloperScore()
-            );
+            githubService.syncGithubProfile(metrics);
 
         } catch (Exception e) {
 
@@ -95,9 +59,13 @@ public class DeveloperSyncService {
                             + e.getMessage()
             );
 
+            e.printStackTrace();
         }
-
     }
+
+    // =====================================================
+    // LeetCode
+    // =====================================================
 
     private void syncLeetcode(
             DeveloperMetrics metrics,
@@ -105,56 +73,16 @@ public class DeveloperSyncService {
 
         if (user.getLeetcodeUsername() == null ||
                 user.getLeetcodeUsername().isBlank()) {
-
             return;
         }
 
         try {
 
-            LeetcodeStatsResponse stats =
-                    leetcodeService.getStats(
-                            user.getLeetcodeUsername()
-                    );
-
             metrics.setLeetcodeUsername(
                     user.getLeetcodeUsername()
             );
 
-            metrics.setLeetcodeEasy(
-                    stats.getEasySolved()
-            );
-
-            metrics.setLeetcodeMedium(
-                    stats.getMediumSolved()
-            );
-
-            metrics.setLeetcodeHard(
-                    stats.getHardSolved()
-            );
-
-            metrics.setLeetcodeTotal(
-                    stats.getTotalSolved()
-            );
-
-            metrics.setLeetcodeActiveDays(
-                    stats.getActiveDays()
-            );
-
-            metrics.setLeetcodeBadges(
-                    stats.getBadges()
-            );
-
-            metrics.setLeetcodeMaxStreak(
-                    stats.getMaxStreak()
-            );
-
-            metrics.setLeetcodeSubmissionsLastYear(
-                    stats.getSubmissionsLastYear()
-            );
-
-            metrics.setLeetcodeScore(
-                    leetcodeService.calculateScore(stats)
-            );
+            leetcodeService.syncLeetcodeProfile(metrics);
 
         } catch (Exception e) {
 
@@ -163,9 +91,13 @@ public class DeveloperSyncService {
                             + e.getMessage()
             );
 
+            e.printStackTrace();
         }
-
     }
+
+    // =====================================================
+    // Codeforces
+    // =====================================================
 
     private void syncCodeforces(
             DeveloperMetrics metrics,
@@ -201,9 +133,7 @@ public class DeveloperSyncService {
             );
 
             metrics.setCodeforcesScore(
-                    codeforcesService.calculateScore(
-                            profile
-                    )
+                    codeforcesService.calculateScore(profile)
             );
 
         } catch (Exception e) {
@@ -213,8 +143,7 @@ public class DeveloperSyncService {
                             + e.getMessage()
             );
 
+            e.printStackTrace();
         }
-
     }
-
 }

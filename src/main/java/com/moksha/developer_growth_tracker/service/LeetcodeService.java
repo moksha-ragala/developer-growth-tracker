@@ -1,38 +1,71 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.LeetcodeStatsResponse;
+import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
+import com.moksha.developer_growth_tracker.exception.ExternalApiException;
+import com.moksha.developer_growth_tracker.integration.leetcode.client.LeetcodeApiClient;
+import com.moksha.developer_growth_tracker.integration.leetcode.dto.GraphQLResponse;
+import com.moksha.developer_growth_tracker.integration.leetcode.mapper.LeetcodeMapper;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LeetcodeService {
 
-    public LeetcodeStatsResponse getStats(String username) {
+    private final LeetcodeApiClient leetcodeApiClient;
+    private final LeetcodeMapper leetcodeMapper;
 
-        // TODO: Replace with real API integration
+    public LeetcodeService(
+            LeetcodeApiClient leetcodeApiClient,
+            LeetcodeMapper leetcodeMapper) {
 
-        LeetcodeStatsResponse stats = new LeetcodeStatsResponse();
-
-        stats.setEasySolved(0);
-        stats.setMediumSolved(0);
-        stats.setHardSolved(0);
-        stats.setTotalSolved(0);
-
-        stats.setActiveDays(0);
-        stats.setMaxStreak(0);
-        stats.setSubmissionsLastYear(0);
-        stats.setBadges(0);
-
-        return stats;
+        this.leetcodeApiClient = leetcodeApiClient;
+        this.leetcodeMapper = leetcodeMapper;
     }
 
-    public int calculateScore(LeetcodeStatsResponse stats) {
+    /**
+     * Fetches the latest LeetCode data and updates the cached metrics.
+     */
+    public void syncLeetcodeProfile(
+            DeveloperMetrics metrics) {
 
-        int score = 0;
+        String username = metrics.getLeetcodeUsername();
 
-        score += stats.getEasySolved();
-        score += stats.getMediumSolved() * 2;
-        score += stats.getHardSolved() * 5;
+        if (username == null || username.isBlank()) {
+            return;
+        }
 
-        return Math.min(score / 5, 100);
+        GraphQLResponse response =
+                leetcodeApiClient.fetchUser(username);
+
+        if (response == null) {
+            throw new ExternalApiException(
+                    "Failed to fetch LeetCode profile for user: "
+                            + username
+            );
+        }
+
+        leetcodeMapper.toEntity(
+                response,
+                metrics
+        );
+    }
+
+    /**
+     * Validates whether a LeetCode user exists.
+     */
+    public void validateUser(String username) {
+
+        if (username == null || username.isBlank()) {
+            return;
+        }
+
+        GraphQLResponse response =
+                leetcodeApiClient.fetchUser(username);
+
+        if (response == null) {
+            throw new ExternalApiException(
+                    "Failed to fetch LeetCode profile for user: "
+                            + username
+            );
+        }
     }
 }

@@ -1,7 +1,7 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
-import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubAnalyticsDto;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubProfileDto;
 import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
 import com.moksha.developer_growth_tracker.service.DeveloperMetricsService;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +19,7 @@ public class GithubController {
     }
 
     @GetMapping("/{email}")
-    public GithubProfileResponse getProfile(
+    public GithubProfileDto getProfile(
             @PathVariable String email) {
 
         return developerMetricsService
@@ -27,13 +27,13 @@ public class GithubController {
     }
 
     @GetMapping("/analytics/{email}")
-    public GithubAnalyticsResponse analytics(
+    public GithubAnalyticsDto analytics(
             @PathVariable String email) {
 
         DeveloperMetrics metrics =
                 developerMetricsService.getMetrics(email);
 
-        return new GithubAnalyticsResponse(
+        return new GithubAnalyticsDto(
                 metrics.getGithubLogin(),
                 metrics.getGithubFollowers(),
                 metrics.getGithubRepositories(),

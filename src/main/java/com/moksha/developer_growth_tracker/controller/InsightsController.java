@@ -1,6 +1,6 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.InsightsResponse;
+import com.moksha.developer_growth_tracker.dto.response.InsightsResponse;
 import com.moksha.developer_growth_tracker.service.InsightsService;
 import org.springframework.web.bind.annotation.*;
 

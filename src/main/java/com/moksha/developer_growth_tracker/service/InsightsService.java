@@ -1,7 +1,7 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.DeveloperAssessmentResponse;
-import com.moksha.developer_growth_tracker.dto.InsightsResponse;
+import com.moksha.developer_growth_tracker.dto.response.DeveloperAssessmentResponse;
+import com.moksha.developer_growth_tracker.dto.response.InsightsResponse;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

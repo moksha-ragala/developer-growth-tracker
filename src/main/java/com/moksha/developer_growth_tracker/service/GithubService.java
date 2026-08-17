@@ -1,79 +1,53 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.GithubAnalyticsResponse;
-import com.moksha.developer_growth_tracker.dto.GithubProfileResponse;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import com.moksha.developer_growth_tracker.integration.github.client.GithubApiClient;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubAnalyticsDto;
+import com.moksha.developer_growth_tracker.integration.github.dto.GithubProfileDto;
+import com.moksha.developer_growth_tracker.integration.github.mapper.GithubMapper;
+import com.moksha.developer_growth_tracker.entity.DeveloperMetrics;
+import com.moksha.developer_growth_tracker.util.ScoreCalculator;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 public class GithubService {
 
-    @Value("${github.token}")
-    private String githubToken;
+    private final GithubMapper githubMapper;
 
-    public GithubProfileResponse getGithubProfile(
-            String username) {
+    private final GithubApiClient githubApiClient;
 
-        String url =
-                "https://api.github.com/users/" + username;
+    private final ScoreCalculator scoreCalculator;
 
-        HttpHeaders headers =
-                new HttpHeaders();
+    public GithubService(
+            GithubApiClient githubApiClient,
+            GithubMapper githubMapper,
+            ScoreCalculator scoreCalculator) {
 
-        headers.setBearerAuth(githubToken);
+        this.githubApiClient = githubApiClient;
+        this.githubMapper = githubMapper;
+        this.scoreCalculator = scoreCalculator;
+    }
 
-        headers.set(
-                "Accept",
-                "application/vnd.github+json"
-        );
+    /**
+     * Fetches a GitHub profile using GithubApiClient.
+     */
+    public GithubProfileDto getGithubProfile(String username) {
 
-        HttpEntity<String> entity =
-                new HttpEntity<>(headers);
-
-        ResponseEntity<GithubProfileResponse> response =
-                new RestTemplate().exchange(
-                        url,
-                        HttpMethod.GET,
-                        entity,
-                        GithubProfileResponse.class
-                );
-
-        return response.getBody();
+        return githubApiClient.fetchUserProfile(username);
     }
 
     /**
      * Calculates analytics from an already fetched GitHub profile.
-     * This avoids making another GitHub API call.
      */
-    public GithubAnalyticsResponse calculateAnalytics(
-            GithubProfileResponse profile) {
+    public GithubAnalyticsDto calculateAnalytics(
+            GithubProfileDto profile) {
 
-        int score = 0;
-
-        score += Math.min(
-                profile.getPublic_repos() * 5,
-                40
+        int score = scoreCalculator.calculateGithubScore(
+                profile.getPublic_repos(),
+                profile.getFollowers(),
+                profile.getBio()
         );
 
-        score += Math.min(
-                profile.getFollowers() * 2,
-                30
-        );
-
-        if (profile.getBio() != null &&
-                !profile.getBio().isBlank()) {
-
-            score += 30;
-        }
-
-        score = Math.min(score, 100);
-
-        return new GithubAnalyticsResponse(
+        return new GithubAnalyticsDto(
                 profile.getLogin(),
                 profile.getFollowers(),
                 profile.getPublic_repos(),
@@ -82,24 +56,28 @@ public class GithubService {
         );
     }
 
-    public GithubAnalyticsResponse getAnalytics(
+    /**
+     * Fetches profile and returns calculated analytics.
+     */
+    public GithubAnalyticsDto getAnalytics(
             String username) {
 
-        GithubProfileResponse profile =
+        GithubProfileDto profile =
                 getGithubProfile(username);
 
         return calculateAnalytics(profile);
     }
 
+    /**
+     * Returns only the GitHub score.
+     */
     public int calculateGithubScore(
             String username) {
 
         try {
 
-            GithubAnalyticsResponse analytics =
-                    getAnalytics(username);
-
-            return analytics.getDeveloperScore();
+            return getAnalytics(username)
+                    .getDeveloperScore();
 
         } catch (Exception e) {
 
@@ -112,4 +90,30 @@ public class GithubService {
         }
     }
 
+    public void syncGithubProfile(
+            DeveloperMetrics metrics) {
+
+        if (metrics.getUser() == null) {
+            return;
+        }
+
+        String username =
+                metrics.getUser().getGithubUsername();
+
+        if (username == null || username.isBlank()) {
+            return;
+        }
+
+        GithubProfileDto profile =
+                getGithubProfile(username);
+
+        GithubAnalyticsDto analytics =
+                calculateAnalytics(profile);
+
+        githubMapper.toEntity(
+                profile,
+                analytics,
+                metrics
+        );
+    }
 }

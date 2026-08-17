@@ -1,13 +1,14 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.ProfileResponse;
-import com.moksha.developer_growth_tracker.dto.RegisterRequest;
-import com.moksha.developer_growth_tracker.dto.UpdateProfileRequest;
+import com.moksha.developer_growth_tracker.dto.response.ProfileResponse;
+import com.moksha.developer_growth_tracker.dto.request.RegisterRequest;
+import com.moksha.developer_growth_tracker.dto.request.UpdateProfileRequest;
 import com.moksha.developer_growth_tracker.entity.User;
 import com.moksha.developer_growth_tracker.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
-import com.moksha.developer_growth_tracker.dto.LoginRequest;
+import com.moksha.developer_growth_tracker.dto.request.LoginRequest;
+import com.moksha.developer_growth_tracker.entity.UserSkill;
 
 import java.time.LocalDateTime;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -28,12 +29,22 @@ public class UserService {
 
     private final PlatformValidationService platformValidationService;
 
-    public UserService(UserRepository userRepository, DeveloperMetricsRepository developerMetricsRepository,
-                       PasswordEncoder passwordEncoder, PlatformValidationService platformValidationService) {
+    private final UserSkillService userSkillService;
+
+
+
+    public UserService(
+            UserRepository userRepository,
+            DeveloperMetricsRepository developerMetricsRepository,
+            PasswordEncoder passwordEncoder,
+            PlatformValidationService platformValidationService,
+            UserSkillService userSkillService) {
+
         this.userRepository = userRepository;
         this.developerMetricsRepository = developerMetricsRepository;
         this.passwordEncoder = passwordEncoder;
         this.platformValidationService = platformValidationService;
+        this.userSkillService = userSkillService;
     }
 
 
@@ -127,13 +138,25 @@ public class UserService {
                 .findByEmail(email)
                 .orElseThrow();
 
+        DeveloperMetrics metrics =
+                developerMetricsRepository
+                        .findByUser(user)
+                        .orElse(null);
+
         return new ProfileResponse(
                 user.getName(),
                 user.getEmail(),
                 user.getGithubUsername(),
                 user.getLeetcodeUsername(),
                 user.getCodeforcesHandle(),
-                user.getTargetRole()
+                user.getTargetRole(),
+
+                metrics != null ? metrics.getDeveloperScore() : 0,
+                metrics != null ? metrics.getGithubScore() : 0,
+                metrics != null ? metrics.getLeetcodeScore() : 0,
+                metrics != null ? metrics.getCodeforcesScore() : 0,
+
+                userSkillService.getUserSkills(user)
         );
     }
 

@@ -59,9 +59,7 @@ public class PlatformValidationService {
         } catch (Exception e) {
 
             return false;
-
         }
-
     }
 
     private boolean isLeetcodeValid(String username) {
@@ -72,16 +70,14 @@ public class PlatformValidationService {
 
         try {
 
-            leetcodeService.getStats(username);
+            leetcodeService.validateUser(username);
 
             return true;
 
         } catch (Exception e) {
 
             return false;
-
         }
-
     }
 
     private boolean isCodeforcesValid(String handle) {
@@ -99,9 +95,6 @@ public class PlatformValidationService {
         } catch (Exception e) {
 
             return false;
-
         }
-
     }
-
 }

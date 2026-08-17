@@ -1,87 +1,60 @@
 package com.moksha.developer_growth_tracker.service;
 
-import com.moksha.developer_growth_tracker.dto.CodeforcesApiResponse;
-import com.moksha.developer_growth_tracker.dto.CodeforcesResponse;
+import com.moksha.developer_growth_tracker.dto.response.CodeforcesResponse;
+import com.moksha.developer_growth_tracker.integration.codeforces.client.CodeforcesApiClient;
+import com.moksha.developer_growth_tracker.integration.codeforces.dto.CodeforcesApiDto;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 public class CodeforcesService {
 
+    private final CodeforcesApiClient codeforcesApiClient;
+
+    public CodeforcesService(
+            CodeforcesApiClient codeforcesApiClient) {
+
+        this.codeforcesApiClient = codeforcesApiClient;
+    }
+
     public CodeforcesResponse getProfile(
             String handle) {
 
-        String url =
-                "https://codeforces.com/api/user.info?handles="
-                        + handle;
+        CodeforcesApiDto.UserInfo user =
+                codeforcesApiClient.fetchUserInfo(handle);
 
-        RestTemplate restTemplate =
-                new RestTemplate();
+        CodeforcesResponse response =
+                new CodeforcesResponse();
 
-        CodeforcesApiResponse response =
-                restTemplate.getForObject(
-                        url,
-                        CodeforcesApiResponse.class
-                );
+        response.setHandle(user.getHandle());
+        response.setRating(user.getRating());
+        response.setRank(user.getRank());
+        response.setMaxRating(user.getMaxRating());
 
-        if (response == null ||
-                !"OK".equals(response.getStatus()) ||
-                response.getResult() == null ||
-                response.getResult().isEmpty()) {
-
-            throw new RuntimeException(
-                    "Codeforces user not found."
-            );
-
-        }
-
-        return response.getResult().get(0);
-
+        return response;
     }
 
-    /**
-     * Calculates score from an already fetched profile.
-     * No additional API call.
-     */
     public int calculateScore(
             CodeforcesResponse profile) {
 
-        Integer rating =
-                profile.getRating();
+        Integer rating = profile.getRating();
 
         if (rating == null) {
             return 0;
         }
 
-        if (rating < 1200) {
-            return 20;
-        }
-
-        if (rating < 1400) {
-            return 40;
-        }
-
-        if (rating < 1600) {
-            return 60;
-        }
-
-        if (rating < 1900) {
-            return 80;
-        }
+        if (rating < 1200) return 20;
+        if (rating < 1400) return 40;
+        if (rating < 1600) return 60;
+        if (rating < 1900) return 80;
 
         return 100;
     }
 
-    /**
-     * Existing method kept for backward compatibility.
-     */
     public int calculateScore(
             String handle) {
 
-        CodeforcesResponse profile =
-                getProfile(handle);
-
-        return calculateScore(profile);
+        return calculateScore(
+                getProfile(handle)
+        );
     }
-
 }

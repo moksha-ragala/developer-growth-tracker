@@ -1,6 +1,6 @@
 package com.moksha.developer_growth_tracker.controller;
 
-import com.moksha.developer_growth_tracker.dto.RoadmapResponse;
+import com.moksha.developer_growth_tracker.dto.response.RoadmapResponse;
 import com.moksha.developer_growth_tracker.service.RoadmapService;
 import org.springframework.web.bind.annotation.*;
 
